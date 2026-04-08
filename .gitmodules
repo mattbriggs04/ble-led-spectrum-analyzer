@@ -1,0 +1,6 @@
+[submodule "led-esp32-spectrum-analyzer"]
+	path = led-esp32-spectrum-analyzer
+	url = git@github.com:mattbriggs04/led-esp32-spectrum-analyzer.git
+[submodule "led-app-spectrum-analyzer"]
+	path = led-app-spectrum-analyzer
+	url = git@github.com:mattbriggs04/led-app-spectrum-analyzer.git
