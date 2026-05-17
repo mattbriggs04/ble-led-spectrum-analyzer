@@ -1,9 +1,11 @@
 # ESP32 to iPhone LED Spectrum Project
-This directory is the umbrella for the full project. It contains both sides of the system:
-- the ESP32 firmware project
-- the iPhone app project
+This directory is a monorepo. It contains both endpoints of the system:
+- the ESP32 (C, ESP-IDF) firmware project
+- the iPhone (Swift) app project
 
-The goal of the overall project is to control a WS2812b LED strip from an iPhone app over bluetooth, while also supporting audio-reactive effects like a spectrum analyzer.
+The goal of the overall project is to control a WS2812b LED strip from an iPhone app over bluetooth, while also supporting audio-reactive effects like a spectrum analyzer. I also wanted to learn how to write low level drivers using ESP-IDF, and thought constructing a WS2812b driver with RMT and a BLE driver would be a good learning experience.
+
+> My recommendation: never write a BLE driver from scratch without a ridiculously good understanding of how bluetooth works. Trying to learn bluetooth and write the driver at the same time was extremely difficult.
 
 ## Project layout
 `LEDControllerESP32`
@@ -18,10 +20,8 @@ The goal of the overall project is to control a WS2812b LED strip from an iPhone
 - microphone and local-audio processing
 - UI for modes like color picker and spectrum control
 
-## How the two halves work together
-The iPhone app connects to the ESP32 over BLE.
+## Communication flow
 
-The overall flow is:
 1. ESP32 advertises a custom LED service
 2. iPhone app scans for and connects to it
 3. iPhone reads a config characteristic from the ESP32
@@ -39,10 +39,10 @@ The main command bytes right now are:
 
 Phone/app audio packets look like:
 ```c
-[0x02, mag0, mag1, mag2, ...]
+[<command_byte>, <data>, <data>, ...]
 ```
 
-The app computes the FFT and sends magnitudes. The ESP32 receives those magnitudes and renders them across the strip.
+The app computes the FFT and sends magnitudes (saves compute power on the ESP32). The ESP32 receives those magnitudes and renders them across the strip.
 
 ## Current supported usage
 Right now the system can do:
@@ -50,19 +50,11 @@ Right now the system can do:
 - use phone microphone audio as a spectrum source
 - use imported local audio files as an exact-sync spectrum source
 
-## Why the repo is split this way
-These are really two different codebases:
-- embedded C / ESP-IDF firmware
-- iPhone Swift / SwiftUI app
 
-Keeping them in separate folders makes it easier to work on each side independently, but keeping them under one parent folder makes the total project easier to reason about.
-
-## Where to start depending on what you want to change
+## Folder locations
 If you want to change bluetooth protocol / LED rendering:
 - start in `LEDControllerESP32`
 
 If you want to change the app UI / audio processing / BLE central behavior:
 - start in `LEDSpectrumAnalyzer`
 
-If you want to understand the total system first:
-- read this README, then the README in each subproject
